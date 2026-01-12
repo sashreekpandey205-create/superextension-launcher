@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Command Center</title>
+    <style>
+        :root {
+            --bg-color: #F5F5F7;
+            --card-color: #FFFFFF;
+            --text-color: #1D1D1F;
+            --secondary-text: #86868b;
+            --accent-color: #0071E3;
+            --radius: 12px;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            --font-stack: -apple-system, BlinkMacSystemFont, "Inter", "Roboto", sans-serif;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 32px;
+            margin: 0 0 10px 0;
+            letter-spacing: -0.01em;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.05);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--secondary-text);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #FF3B30;
+            margin-right: 6px;
+        }
+
+        .status-dot.connected {
+            background-color: #34C759;
+        }
+
+        /* Unified Macro Form */
+        .macro-container {
+            background-color: var(--card-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .input-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--secondary-text);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e1e1e1;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            border-color: var(--accent-color);
+        }
+
+        textarea {
+            background-color: #1a1a1a;
+            color: #00ff00;
+            font-family: "Menlo", monospace;
+            height: 80px;
+            resize: none;
+        }
+
+        .run-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .run-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Presets Grid */
+        .grid-label {
+            width: 100%;
+            max-width: 600px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--secondary-text);
+            text-transform: uppercase;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .card {
+            background-color: var(--card-color);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .card span {
+            display: block;
+            font-size: 11px;
+            color: var(--secondary-text);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Agent Control</h1>
+        <div class="status-badge">
+            <div id="statusDot" class="status-dot"></div>
+            <span id="statusText">System Offline</span>
+        </div>
+    </header>
+
+    <div class="macro-container">
+        <div>
+            <div class="input-label">1. Target URL</div>
+            <input type="text" id="urlInput" placeholder="https://example.com">
+        </div>
+
+        <div>
+            <div class="input-label">2. Command</div>
+            <textarea id="cmdInput" placeholder="click: Submit&#10;type: #search | Hello"></textarea>
+        </div>
+
+        <button class="run-btn" onclick="runMacro()">RUN SEQUENCE</button>
+    </div>
+
+    <div class="grid-label">Quick Presets (Click to Fill)</div>
+    <div class="grid">
+        <div class="card"
+            onclick="fillPreset('https://www.google.com', 'type: textarea[name=\'q\'] | Agentic AI ;; press: Enter')">
+            Google Search
+            <span>Type + Enter</span>
+        </div>
+        <div class="card"
+            onclick="fillPreset('https://www.wikipedia.org', 'type: input#searchInput | Generative AI ;; press: Enter ;; wait: 2000 ;; scroll: down')">
+            Wikipedia Chain
+            <span>Search + Wait + Scroll</span>
+        </div>
+        <div class="card"
+            onclick="fillPreset('https://www.reddit.com/r/technology', 'scroll: down ;; wait: 1000 ;; scroll: down')">
+        </div>
+    </div>
+
+    <div class="input-group" style="margin-bottom: 20px; background: #fff8e1; border: 1px solid #ffe0b2;">
+        <input type="text" id="extIdInput" placeholder="Paste your Extension ID here (pdpnc...)"
+            style="background: transparent;">
+        <button onclick="saveId()" style="background: #f57f17;">Save ID</button>
+    </div>
+
+    <script>
+        // --- Dynamic ID Logic ---
+        let EXTENSION_ID = localStorage.getItem('superextension_id') || '';
+
+        // Pre-fill if exists
+        if (EXTENSION_ID) document.getElementById('extIdInput').value = EXTENSION_ID;
+
+        function saveId() {
+            const val = document.getElementById('extIdInput').value.trim();
+            if (val) {
+                EXTENSION_ID = val;
+                localStorage.setItem('superextension_id', val);
+                checkConnection();
+                alert("ID Saved! Connecting...");
+            }
+        }
+
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+
+        // Connection Check
+        function checkConnection() {
+            if (!EXTENSION_ID) {
+                setDisconnected();
+                statusText.textContent = "Enter Extension ID";
+                return;
+            }
+            try {
+                chrome.runtime.sendMessage(EXTENSION_ID, { action: "PING" }, (res) => {
+                    if (chrome.runtime.lastError) setDisconnected();
+                    else setConnected();
+                });
+            } catch (e) { setDisconnected(); }
+        }
+        function setConnected() { statusDot.classList.add('connected'); statusText.textContent = "Agent Online"; }
+        function setDisconnected() { statusDot.classList.remove('connected'); statusText.textContent = "Offline"; }
+
+        // Logic
+        function fillPreset(url, cmd) {
+            document.getElementById('urlInput').value = url;
+            document.getElementById('cmdInput').value = cmd;
+        }
+
+        function runMacro() {
+            let url = document.getElementById('urlInput').value.trim();
+            const cmd = document.getElementById('cmdInput').value.trim();
+
+            if (!url || !cmd) { alert("Please fill both fields."); return; }
+            if (!url.startsWith('http')) url = 'https://' + url;
+
+            console.log("Sending Macro:", url, cmd);
+
+            chrome.runtime.sendMessage(EXTENSION_ID, {
+                action: "execute_macro",
+                url: url,
+                command: cmd
+            }, (response) => {
+                console.log("Response:", response);
+            });
+        }
+
+        // Init
+        checkConnection();
+        setInterval(checkConnection, 5000);
+    </script>
+</body>
+
+</html>

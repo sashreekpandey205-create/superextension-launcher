@@ -1,0 +1,7 @@
+# System
+.DS_Store
+Thumbs.db
+
+# Extension Builds
+*.zip
+*.crx
